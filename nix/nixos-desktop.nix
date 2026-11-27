@@ -8,7 +8,7 @@
 let
   # Secure Boot via lanzaboote. Install with this false (plain systemd-boot, Secure Boot off in firmware),
   # then follow "Secure Boot" in README.md and flip it to true. Windows' Vanguard needs Secure Boot on.
-  secureBoot = false;
+  secureBoot = true;
 in
 {
   imports = [ ./hardware-desktop.nix ];
