@@ -1,0 +1,63 @@
+# Noctalia shell, desktop PC: bar, notifications, dock, panels, wallpaper and theme.
+# Linked to ~/.config/noctalia by nix/links.nix. Noctalia reloads it on save; check it with
+# `noctalia config validate ~/.config/noctalia/config.toml`.
+#
+# Changes made in Noctalia's settings window go to ~/.local/state/noctalia/settings.toml, which wins
+# over this file. To keep one, copy it here from `noctalia config export merged`, then delete it there.
+# Every key and its default: `noctalia config export full`. Docs: https://docs.noctalia.dev
+
+[shell]
+font_family = "Maple Mono NF" # kitty's font (nixos-desktop.nix)
+corner_radius_scale = 0.0 # square corners, like the windows (decoration.rounding = 0)
+avatar_path = "/home/brian/Pictures/avatars/99ab99c8-bfdc-4c04-b9d1-15ab7d6f6af7.png"
+
+    [shell.animation]
+    speed = 1.75
+
+# Colors come from the wallpaper. The video plays on top (linux-wallpaperengine, on Hyprland's bottom
+# layer); Noctalia's own wallpaper sits under it on the background layer, set to a still frame of the
+# video so the palette matches it.
+[theme]
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "m3-content"
+
+[wallpaper]
+enabled = true
+
+    [wallpaper.default]
+    path = "~/.local/share/wallpapers/the-laughter-clean/ref.png"
+
+[bar.default]
+# CPU usage beside media, where waybar had it. No battery or brightness: it's a desktop.
+end = [
+    "media",
+    "cpu",
+    "tray",
+    "notifications",
+    "clipboard",
+    "network",
+    "bluetooth",
+    "volume",
+    "control-center",
+    "session",
+]
+
+[dock]
+enabled = true
+auto_hide = true
+auto_hide_reveal_delay_ms = 100
+reserve_space = false
+
+[widget.tray]
+type = "tray"
+# nm-applet keeps running (it answers Wi-Fi/VPN password prompts) but stays out of the tray:
+# Noctalia picks its bundled icon over rose-pine-moon's, and the bar's network widget covers it.
+hidden = ["nm-applet"]
+# One-color tray icons in the theme's colors (also gives blueman a real icon).
+icon_type = "symbolic"
+
+# hyprlock still locks the screen (SUPER+Escape, and hypridle on idle). Off, so a lock request
+# doesn't start Noctalia's lock screen as well.
+[lockscreen]
+enabled = false

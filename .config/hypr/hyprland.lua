@@ -9,6 +9,7 @@
 
 local terminal = "kitty"
 local launcher = "vicinae toggle" -- the server runs as a systemd user service (home-nixos-desktop.nix)
+local noctalia = "noctalia msg " -- commands for the running shell; list them with `noctalia msg --help`
 
 local function bind(keys, dispatcher, opts)
 	hl.bind(keys, dispatcher, opts)
@@ -40,8 +41,7 @@ hl.env("HYPRCURSOR_SIZE", "24")
 
 -- --- Startup (uwsm app: runs each one as part of the session, so they stop when you log out) ---
 hl.on("hyprland.start", function()
-	hl.exec_cmd("uwsm app -- waybar")
-	hl.exec_cmd("uwsm app -- mako")
+	hl.exec_cmd("uwsm app -- noctalia") -- shell: bar, notifications, dock, panels (.config/noctalia)
 	hl.exec_cmd("uwsm app -- hypridle")
 	hl.exec_cmd("uwsm app -- nm-applet --indicator")
 	hl.exec_cmd("uwsm app -- fcitx5 -d") -- input methods (Japanese); exits if XDG autostart already started it
@@ -101,9 +101,9 @@ bind("SUPER + S", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboar
 bind("SHIFT + Print", exec('grim -g "$(slurp)" - | satty --filename -')) -- region → annotate
 bind("SUPER + SHIFT + S", exec('grim -g "$(slurp)" - | satty --filename -')) -- region → annotate
 bind("SUPER + SHIFT + E", exec("uwsm stop")) -- log out
-bind("SUPER + BackSpace", exec("makoctl dismiss")) -- dismiss the newest notification
-bind("SUPER + SHIFT + BackSpace", exec("makoctl dismiss --all"))
-bind("SUPER + CTRL + BackSpace", exec("makoctl restore")) -- bring back the last dismissed one
+bind("SUPER + BackSpace", exec(noctalia .. "notification-clear-active")) -- dismiss the popups on screen
+bind("SUPER + SHIFT + BackSpace", exec(noctalia .. "notification-dnd-toggle")) -- Do Not Disturb
+bind("SUPER + CTRL + BackSpace", exec(noctalia .. "panel-toggle control-center notifications")) -- history
 
 -- --- Windows (AeroSpace: alt-...) ---
 local dirs = { H = "left", J = "down", K = "up", L = "right" }
@@ -131,7 +131,7 @@ for i = 1, 9 do
 	bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = i, follow = false }))
 end
 -- Letter workspaces are numbered 11-30 behind the scenes and named after their letter. Plain named
--- workspaces (`name:A`) have no id in Hyprland 0.57's workspace list, and Waybar leaves them off the bar.
+-- workspaces (`name:A`) have no id in Hyprland 0.57's workspace list, and bars leave them off.
 -- E is left out of SUPER+SHIFT (log out); SUPER+E still goes to workspace E.
 local id = 10
 for letter in ("ABCDEGIMNOPRTUVWXYZ"):gmatch(".") do
@@ -179,6 +179,18 @@ bind("XF86AudioPrev", exec("playerctl previous"), { locked = true })
 -- Later rules win, so the fullscreen rule must stay after the translucent one.
 hl.window_rule({ name = "all-translucent", match = { class = ".*" }, opacity = "0.90 0.90" })
 hl.window_rule({ name = "fullscreen-opaque", match = { fullscreen = true }, opacity = "1.0 1.0" })
+
+-- Noctalia's bar, panels and popups: blurred like the windows, and no Hyprland open/close animation
+-- (Noctalia animates them itself). From docs.noctalia.dev → Compositor settings → Hyprland.
+local noctaliaLayers = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$"
+hl.layer_rule({ name = "noctalia-no-anim", match = { namespace = noctaliaLayers }, no_anim = true })
+hl.layer_rule({
+	name = "noctalia-blur",
+	match = { namespace = noctaliaLayers },
+	blur = true,
+	blur_popups = true,
+	ignore_alpha = 0.5,
+})
 
 -- From Hyprland's stock config: ignore apps asking to maximize themselves, and fix XWayland drag-and-drop.
 hl.window_rule({ name = "suppress-maximize-events", match = { class = ".*" }, suppress_event = "maximize" })

@@ -19,9 +19,7 @@
 
     # Hyprland session pieces (configs in .config/hypr, linked by links.nix)
     kitty # terminal (SUPER+Enter)
-    waybar # top bar
-    mako # notifications
-    hyprpaper # wallpaper
+    noctalia # shell: bar, notifications, dock, launcher, panels (config in .config/noctalia)
     hyprlock # lock screen (SUPER+Escape)
     hypridle # locks and sleeps when idle
     hyprpolkitagent # password prompts for apps that need root
@@ -32,7 +30,7 @@
     brightnessctl
     playerctl # media keys
     pavucontrol # audio devices and volumes
-    networkmanagerapplet # nm-applet in the bar
+    networkmanagerapplet # nm-applet: Wi-Fi/VPN password prompts (hidden from Noctalia's tray)
     nautilus # file manager
     loupe # image viewer
 
@@ -67,7 +65,7 @@
       theme.light.name = "rose-pine-moon"; # the GTK theme is always dark anyway
       pop_to_root_on_close = true; # opens on a fresh search each time, like Raycast
       launcher_window = {
-        rounding = 18; # matches waybar's tabs and mako
+        rounding = 18;
         opacity = 0.95; # Hyprland's blur shows through
         # "exclusive" (Vicinae's default): it holds the keyboard while open. "on_demand" let Hyprland's
         # follow_mouse hand focus to whatever window was under the pointer. Vicinae warns that exclusive
