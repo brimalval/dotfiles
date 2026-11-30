@@ -435,3 +435,25 @@ restart nvim). If the file is new, it needs a line in `links.nix` and a switch.
 `RUST_SRC_PATH` comes from `home.nix` and is set by `~/.zshenv`. An editor started from the Dock doesn't read
 zsh's files; start it from a terminal, or use a project devShell (the Rust template adds `rust-src` when
 the project has no `rust-toolchain.toml`; otherwise list `rust-src` under `components` there).
+
+### A prebuilt app won't start: "cannot open shared object file"
+
+Prebuilt binaries (AppImages, downloaded tools) look for libraries at normal Linux paths, which NixOS doesn't
+have. Start the app from a terminal to see the error. Check `/run/current-system/sw/bin` for the command's
+real name: Vial's is `Vial`. Toolkit errors can be vague. Qt's "could not find or load the Qt platform plugin"
+names the missing library only with `QT_DEBUG_PLUGINS=1 <app> 2>&1 | grep -i "cannot load"`. For anything else,
+try `LD_DEBUG=libs <app>`. Find the package that has the library (`nix-locate -w libfoo.so.0`, or
+search.nixos.org), then:
+
+- AppImage or other FHS-wrapped package (`appimageTools`, `buildFHSEnv`; read its `package.nix` in nixpkgs):
+  add the package with `extraPkgs`. See the `vial` override at the top of `nixos-desktop.nix`.
+- Plain downloaded binary: add the package to `programs.nix-ld.libraries`.
+
+Test before switching: build only the patched package with `nix build --no-link --print-out-paths` and run
+its `bin/` straight from the store.
+
+### An app can't reach a USB device after its udev rule was added
+
+`ls -l /dev/hidraw*` shows `crw------- root`, and `udevadm info <device>` has no `uaccess` in `TAGS`. udev
+rules only apply when a device is plugged in, so a device plugged in before the switch keeps root-only access.
+Unplug and replug it, or run `sudo udevadm trigger`.

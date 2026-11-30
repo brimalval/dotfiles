@@ -9,6 +9,14 @@ let
   # Secure Boot via lanzaboote. Install with this false (plain systemd-boot, Secure Boot off in firmware),
   # then follow "Secure Boot" in README.md and flip it to true. Windows' Vanguard needs Secure Boot on.
   secureBoot = true;
+
+  # nixpkgs' Vial AppImage sandbox lacks libgpg-error, so its Qt xcb plugin fails to load
+  # ("could not find or load the Qt platform plugin xcb"). Add it to the sandbox.
+  vial = pkgs.vial.override {
+    appimageTools = pkgs.appimageTools // {
+      wrapType2 = args: pkgs.appimageTools.wrapType2 (args // { extraPkgs = p: [ p.libgpg-error ]; });
+    };
+  };
 in
 {
   imports = [ ./hardware-desktop.nix ];
@@ -133,7 +141,10 @@ in
     ntfs3g # read the Windows drive
     pciutils
     usbutils
+    vial # Keyboard configurator
   ];
+
+  services.udev.packages = [ vial ];
 
   # Prebuilt Linux binaries (Mason's language servers, npm native modules).
   programs.nix-ld.enable = true;
