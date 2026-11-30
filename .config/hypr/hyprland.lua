@@ -46,9 +46,14 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("uwsm app -- nm-applet --indicator")
 	hl.exec_cmd("uwsm app -- fcitx5 -d") -- input methods (Japanese); exits if XDG autostart already started it
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
-	-- Wallpaper Engine scene "Purple day (紫の日)" (Steam Workshop 2070137802; subscribe in Steam to download it).
-	-- Pauses itself while a window is fullscreen (games).
-	hl.exec_cmd("uwsm app -- linux-wallpaperengine --screen-root DP-1 --bg 2070137802 --silent --fps 30")
+	-- Wallpaper Engine video "The Laughter - Aeon ★ Aha" (Steam Workshop 3847195325), with the Eidolon numbers and
+	-- game buttons painted out. The cleaned copy lives outside the repo (140 MB); its folder holds clean2.py to rebuild it
+	-- from the Workshop original. Pauses itself while a window is fullscreen (games).
+	hl.exec_cmd(
+		"uwsm app -- linux-wallpaperengine --screen-root DP-1 --bg "
+			.. os.getenv("HOME")
+			.. "/.local/share/wallpapers/the-laughter-clean --silent --fps 30"
+	)
 end)
 
 -- --- Look (AeroSpace had no gaps; same here) ---
