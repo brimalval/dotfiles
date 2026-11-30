@@ -41,6 +41,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("uwsm app -- mako")
 	hl.exec_cmd("uwsm app -- hypridle")
 	hl.exec_cmd("uwsm app -- nm-applet --indicator")
+	hl.exec_cmd("uwsm app -- fcitx5 -d") -- input methods (Japanese); exits if XDG autostart already started it
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	-- Wallpaper Engine scene "Purple day (紫の日)" (Steam Workshop 2070137802; subscribe in Steam to download it).
 	-- Pauses itself while a window is fullscreen (games).

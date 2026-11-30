@@ -26,6 +26,19 @@ in
 
   time.timeZone = "Asia/Singapore";
   i18n.defaultLocale = "en_US.UTF-8";
+  # Japanese input: fcitx5 holds the list of input methods (Keyboard - English (US), Mozc); Ctrl+Space
+  # switches between them. Add Mozc once in `fcitx5-configtool`. In Mozc, type romaji, Space converts to
+  # kanji, Enter commits. Electron apps (NIXOS_OZONE_WL) may also need --enable-wayland-ime.
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.waylandFrontend = true; # Wayland's text-input protocol; no GTK_IM_MODULE/QT_IM_MODULE overrides
+    fcitx5.addons = [
+      pkgs.fcitx5-mozc # Japanese (Google's IME, open-source)
+      pkgs.fcitx5-gtk # GTK apps and XWayland
+      pkgs.fcitx5-rose-pine # candidate popup theme; pick "Rose Pine Moon" in fcitx5-configtool → Addons → Classic UI
+    ];
+  };
   # Windows keeps the hardware clock in local time; without this the clock is 8 h off after each switch.
   time.hardwareClockInLocalTime = true;
 
