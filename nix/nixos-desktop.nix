@@ -167,6 +167,10 @@ in
     update.auto = { enable = true; onCalendar = "weekly"; }; # browser security fixes
   };
 
+  # ZeroTier. The network ID stays out of this public repo, so no joinNetworks: join once by hand with
+  # `sudo zerotier-cli join <id>`. The membership is kept in /var/lib/zerotier-one/networks.d.
+  services.zerotierone.enable = true;
+
   # Set at first install; don't bump. It isn't the NixOS version you run.
   system.stateVersion = "26.11";
 }
