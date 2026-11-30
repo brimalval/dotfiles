@@ -44,6 +44,9 @@
 
     # Wallpaper Engine
     linux-wallpaperengine
+
+    # Icons the Rosé Pine icon theme doesn't have fall back to Breeze.
+    kdePackages.breeze-icons
   ];
 
   # Launcher on SUPER+Space, Raycast-style: apps, open windows across workspaces ("Switch Windows"),
@@ -74,17 +77,27 @@
     };
   };
 
-  # Dark theme for GTK apps, and a cursor that matches across apps.
-  gtk = {
+  # Rosé Pine Moon for GTK apps: Adwaita-dark recolored by CSS (nixpkgs dropped the Rosé Pine GTK theme,
+  # and libadwaita ignores GTK themes anyway, so CSS is what reaches GTK 4 apps).
+  gtk = let rosePineCss = builtins.readFile ./rose-pine-moon-gtk.css; in {
     enable = true;
     theme = { name = "Adwaita-dark"; package = pkgs.gnome-themes-extra; };
+    gtk4.theme = null; # Adwaita-dark has no gtk-4.0 folder to @import; libadwaita's own dark style is the base
+    gtk3.extraCss = rosePineCss;
+    gtk4.extraCss = rosePineCss;
+    # Its index.theme falls back to Breeze for icons it lacks.
+    iconTheme = { name = "rose-pine-moon"; package = pkgs.rose-pine-icon-theme; };
   };
   home.pointerCursor = {
     enable = true;
-    name = "Bibata-Modern-Classic";
-    package = pkgs.bibata-cursors;
+    name = "BreezeX-RosePine-Linux";
+    package = pkgs.rose-pine-cursor;
     size = 24;
     gtk.enable = true;
   };
+  # Hyprland draws its own cursor from hyprcursor themes (HYPRCURSOR_THEME in hyprland.lua).
+  # pointerCursor.hyprcursor can't be used: it reuses the XCursor theme name.
+  home.file.".local/share/icons/rose-pine-hyprcursor".source =
+    "${pkgs.rose-pine-hyprcursor}/share/icons/rose-pine-hyprcursor";
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 }

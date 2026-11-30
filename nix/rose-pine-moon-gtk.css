@@ -1,0 +1,95 @@
+/* Rosé Pine Moon over Adwaita: recolors GTK 3 (Adwaita-dark) and GTK 4 / libadwaita apps.
+ * home-nixos-desktop.nix loads this into ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css.
+ * Each toolkit ignores the names it doesn't know, so one file serves both.
+ * Palette: https://rosepinetheme.com/palette */
+
+@define-color rp_base      #232136;
+@define-color rp_surface   #2a273f;
+@define-color rp_overlay   #393552;
+@define-color rp_muted     #6e6a86;
+@define-color rp_subtle    #908caa;
+@define-color rp_text      #e0def4;
+@define-color rp_love      #eb6f92;
+@define-color rp_gold      #f6c177;
+@define-color rp_rose      #ea9a97;
+@define-color rp_pine      #3e8fb0;
+@define-color rp_foam      #9ccfd8;
+@define-color rp_iris      #c4a7e7;
+@define-color rp_hl_low    #2a283e;
+@define-color rp_hl_med    #44415a;
+@define-color rp_hl_high   #56526e;
+
+/* --- libadwaita (GTK 4) --- */
+@define-color accent_color          @rp_iris;
+@define-color accent_bg_color       @rp_iris;
+@define-color accent_fg_color       @rp_base;
+@define-color destructive_color     @rp_love;
+@define-color destructive_bg_color  @rp_love;
+@define-color destructive_fg_color  @rp_base;
+@define-color success_color         @rp_foam;
+@define-color success_bg_color      @rp_pine;
+@define-color success_fg_color      @rp_text;
+@define-color warning_color         @rp_gold;
+@define-color warning_bg_color      @rp_gold;
+@define-color warning_fg_color      @rp_base;
+@define-color error_color           @rp_love;
+@define-color error_bg_color        @rp_love;
+@define-color error_fg_color        @rp_base;
+
+@define-color window_bg_color       @rp_base;
+@define-color window_fg_color       @rp_text;
+@define-color view_bg_color         @rp_base;
+@define-color view_fg_color         @rp_text;
+
+@define-color headerbar_bg_color            @rp_surface;
+@define-color headerbar_fg_color            @rp_text;
+@define-color headerbar_border_color        @rp_text;
+@define-color headerbar_backdrop_color      @rp_base;
+@define-color headerbar_shade_color         rgba(0, 0, 0, 0.36);
+@define-color headerbar_darker_shade_color  rgba(0, 0, 0, 0.9);
+
+@define-color sidebar_bg_color              @rp_surface;
+@define-color sidebar_fg_color              @rp_text;
+@define-color sidebar_backdrop_color        @rp_base;
+@define-color sidebar_border_color          @rp_hl_med;
+@define-color sidebar_shade_color           rgba(0, 0, 0, 0.36);
+@define-color secondary_sidebar_bg_color        @rp_hl_low;
+@define-color secondary_sidebar_fg_color        @rp_text;
+@define-color secondary_sidebar_backdrop_color  @rp_base;
+@define-color secondary_sidebar_border_color    @rp_hl_med;
+@define-color secondary_sidebar_shade_color     rgba(0, 0, 0, 0.36);
+
+@define-color card_bg_color         @rp_surface;
+@define-color card_fg_color         @rp_text;
+@define-color card_shade_color      rgba(0, 0, 0, 0.36);
+@define-color dialog_bg_color       @rp_surface;
+@define-color dialog_fg_color       @rp_text;
+@define-color popover_bg_color      @rp_overlay;
+@define-color popover_fg_color      @rp_text;
+@define-color popover_shade_color   rgba(0, 0, 0, 0.25);
+@define-color thumbnail_bg_color    @rp_surface;
+@define-color thumbnail_fg_color    @rp_text;
+@define-color shade_color           rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+
+/* --- GTK 3 (Adwaita-dark): only colors exposed by name; some widget shades stay Adwaita's gray --- */
+@define-color theme_bg_color                @rp_base;
+@define-color theme_fg_color                @rp_text;
+@define-color theme_base_color              @rp_base;
+@define-color theme_text_color              @rp_text;
+@define-color theme_selected_bg_color       @rp_iris;
+@define-color theme_selected_fg_color       @rp_base;
+@define-color insensitive_bg_color          @rp_surface;
+@define-color insensitive_fg_color          @rp_muted;
+@define-color insensitive_base_color        @rp_surface;
+@define-color theme_unfocused_bg_color      @rp_base;
+@define-color theme_unfocused_fg_color      @rp_subtle;
+@define-color theme_unfocused_base_color    @rp_base;
+@define-color theme_unfocused_text_color    @rp_subtle;
+@define-color theme_unfocused_selected_bg_color @rp_hl_high;
+@define-color theme_unfocused_selected_fg_color @rp_text;
+@define-color borders                       @rp_hl_med;
+@define-color unfocused_borders             @rp_hl_low;
+@define-color warning_color                 @rp_gold;
+@define-color error_color                   @rp_love;
+@define-color success_color                 @rp_foam;

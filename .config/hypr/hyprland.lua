@@ -34,6 +34,9 @@ hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1 })
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 hl.env("XCURSOR_SIZE", "24")
+-- Rosé Pine cursor for Hyprland itself (theme linked by home-nixos-desktop.nix); apps use the XCursor one.
+hl.env("HYPRCURSOR_THEME", "rose-pine-hyprcursor")
+hl.env("HYPRCURSOR_SIZE", "24")
 
 -- --- Startup (uwsm app: runs each one as part of the session, so they stop when you log out) ---
 hl.on("hyprland.start", function()
