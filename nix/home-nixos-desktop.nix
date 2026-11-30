@@ -51,8 +51,9 @@
     kdePackages.breeze-icons
   ];
 
-  # Launcher on SUPER+Space, Raycast-style: apps, open windows across workspaces ("Switch Windows"),
-  # calculator, emoji, files, clipboard history (SUPER+CTRL+V), and the Hyprland actions in .config/vicinae/scripts (linked by links.nix).
+  # Vicinae: Raycast-style launcher, kept as a fallback since Noctalia's launcher took SUPER+Space (no key;
+  # run `vicinae toggle`). Apps, open windows across workspaces ("Switch Windows"), calculator, emoji, files,
+  # clipboard history, and the Hyprland actions in .config/vicinae/scripts (linked by links.nix).
   # mutableSettings: the keys below win, but changes made in Vicinae's settings window are kept
   # (they go to ~/.config/vicinae/settings.json, which isn't tracked).
   programs.vicinae = {

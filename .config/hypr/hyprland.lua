@@ -8,7 +8,6 @@
 -- the Mac's option key does, so the same fingers do the same things. SUPER also stays out of games' way.
 
 local terminal = "kitty"
-local launcher = "vicinae toggle" -- the server runs as a systemd user service (home-nixos-desktop.nix)
 local noctalia = "noctalia msg " -- commands for the running shell; list them with `noctalia msg --help`
 
 local function bind(keys, dispatcher, opts)
@@ -92,8 +91,10 @@ hl.animation({ leaf = "global", enabled = true, speed = 3, bezier = "default" })
 
 -- --- Apps ---
 bind("SUPER + Return", exec("uwsm app -- " .. terminal))
-bind("SUPER + Space", exec(launcher))
-bind("SUPER + CTRL + V", exec("vicinae deeplink vicinae://launch/clipboard/history")) -- Vicinae records copies itself
+-- Noctalia's launcher: apps, plus /win windows, /calc, /emo emoji, /wall wallpapers, /session.
+-- Vicinae stays installed as a fallback with no key: run `vicinae toggle`.
+bind("SUPER + Space", exec(noctalia .. "panel-toggle launcher"))
+bind("SUPER + CTRL + V", exec(noctalia .. "panel-toggle clipboard")) -- clipboard history, images too
 bind("SUPER + Escape", exec("hyprlock"))
 bind("CTRL + SHIFT + Escape", exec("uwsm app -- " .. terminal .. " -e btop")) -- task manager
 bind("Print", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboard
