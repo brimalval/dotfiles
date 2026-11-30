@@ -142,9 +142,15 @@ in
     pciutils
     usbutils
     vial # Keyboard configurator
+    fastfetch # Display system info
   ];
 
   services.udev.packages = [ vial ];
+
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 
   # Prebuilt Linux binaries (Mason's language servers, npm native modules).
   programs.nix-ld.enable = true;

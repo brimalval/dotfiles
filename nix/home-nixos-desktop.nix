@@ -45,6 +45,10 @@
     # Wallpaper Engine
     linux-wallpaperengine
 
+    # AppImages (apps not in nixpkgs): Gear Lever keeps them in ~/AppImages and writes their launcher
+    # entries to ~/.local/share/applications (untracked). They run via programs.appimage in nixos-desktop.nix.
+    gearlever
+
     # Icons the Rosé Pine icon theme doesn't have fall back to Breeze.
     kdePackages.breeze-icons
   ];
