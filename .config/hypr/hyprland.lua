@@ -171,10 +171,26 @@ bind("XF86AudioPrev", exec("playerctl previous"), { locked = true })
 -- Find a window's class with `hyprctl clients`. Game launchers and pop-ups that should float go here, e.g.:
 --   hl.window_rule({ name = "float-launcher", match = { class = "^(lutris)$" }, float = true })
 
+-- Every window lets the wallpaper show through (blurred by decoration.blur). Values: "active inactive".
+-- Opacity fades the whole window, images and video included, so fullscreen windows go back to solid.
+-- Later rules win, so the fullscreen rule must stay after the translucent one.
+hl.window_rule({ name = "all-translucent", match = { class = ".*" }, opacity = "0.90 0.90" })
+hl.window_rule({ name = "fullscreen-opaque", match = { fullscreen = true }, opacity = "1.0 1.0" })
+
 -- From Hyprland's stock config: ignore apps asking to maximize themselves, and fix XWayland drag-and-drop.
 hl.window_rule({ name = "suppress-maximize-events", match = { class = ".*" }, suppress_event = "maximize" })
 hl.window_rule({
 	name = "fix-xwayland-drags",
 	match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
 	no_focus = true,
+})
+
+-- Keep games running on another workspace or behind other windows (at misc.render_unfocused_fps, default 15).
+-- Steam games all share the class steam_proton, so match the title too. To add a game, copy this rule
+-- and swap in its name and title from `hyprctl clients`.
+hl.window_rule({
+	name = "zzz-render-unfocused",
+	-- match = { class = "^(steam_proton)$", title = "^(ZenlessZoneZero)$" },
+	match = { class = "^(steam_proton)$" },
+	render_unfocused = true,
 })
