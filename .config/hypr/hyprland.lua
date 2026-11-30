@@ -41,7 +41,6 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- --- Startup (uwsm app: runs each one as part of the session, so they stop when you log out) ---
 hl.on("hyprland.start", function()
 	hl.exec_cmd("uwsm app -- noctalia") -- shell: bar, notifications, dock, panels (.config/noctalia)
-	hl.exec_cmd("uwsm app -- hypridle")
 	hl.exec_cmd("uwsm app -- nm-applet --indicator")
 	hl.exec_cmd("uwsm app -- fcitx5 -d") -- input methods (Japanese); exits if XDG autostart already started it
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
@@ -95,7 +94,7 @@ bind("SUPER + Return", exec("uwsm app -- " .. terminal))
 -- Vicinae stays installed as a fallback with no key: run `vicinae toggle`.
 bind("SUPER + Space", exec(noctalia .. "panel-toggle launcher"))
 bind("SUPER + CTRL + V", exec(noctalia .. "panel-toggle clipboard")) -- clipboard history, images too
-bind("SUPER + Escape", exec("hyprlock"))
+bind("SUPER + Escape", exec(noctalia .. "session lock")) -- Noctalia's lock screen; it also locks on idle
 bind("CTRL + SHIFT + Escape", exec("uwsm app -- " .. terminal .. " -e btop")) -- task manager
 bind("Print", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboard
 bind("SUPER + S", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboard

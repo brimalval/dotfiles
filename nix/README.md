@@ -317,7 +317,7 @@ outside Plasma.
 | `nixos-desktop.nix` | System: boot and Secure Boot, NVIDIA, Hyprland, audio, Steam, fonts, user `brian` |
 | `hardware-desktop.nix` | Disks (by label), kernel modules, microcode |
 | `home-nixos-desktop.nix` | User: `home.nix` plus the Hyprland session's tools, Discord, Lutris, Heroic, GTK theme |
-| `../.config/hypr/` | `hyprland.lua` (Hyprland 0.57+ reads only Lua; keys mirror `.aerospace.toml` with SUPER for alt), `hypridle.conf`, `hyprlock.conf` |
+| `../.config/hypr/` | `hyprland.lua` (Hyprland 0.57+ reads only Lua; keys mirror `.aerospace.toml` with SUPER for alt), `hyprlock.conf` (spare lock screen) |
 | `../.config/noctalia/config.toml` | Noctalia shell: bar, notifications, dock, panels, wallpaper-derived theme. Its settings window writes `~/.local/state/noctalia/settings.toml`, which wins over this file |
 | `../.config/vicinae/scripts/` | Vicinae script commands: Hyprland window actions |
 | `../.zshrc.linux` | zsh fragment for native Linux (`.zshrc` sets `PLATFORM=linux`) |

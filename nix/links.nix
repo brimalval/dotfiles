@@ -58,7 +58,7 @@ in
     "herdr-app/mods/lazygit-popup".source = link ".config/herdr-app/mods/lazygit-popup";
   }
   // lib.optionalAttrs config.dotfiles.linuxDesktop {
-    "hypr".source = link ".config/hypr"; # hyprland.lua, hypridle.conf, hyprlock.conf
+    "hypr".source = link ".config/hypr"; # hyprland.lua, hyprlock.conf
     "kitty/linux.conf".source = link ".config/kitty/linux.conf"; # smaller font_size than the Mac
     "noctalia/config.toml".source = link ".config/noctalia/config.toml"; # shell; its UI writes ~/.local/state instead
   };

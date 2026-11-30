@@ -20,8 +20,7 @@
     # Hyprland session pieces (configs in .config/hypr, linked by links.nix)
     kitty # terminal (SUPER+Enter)
     noctalia # shell: bar, notifications, dock, launcher, panels (config in .config/noctalia)
-    hyprlock # lock screen (SUPER+Escape)
-    hypridle # locks and sleeps when idle
+    hyprlock # spare lock screen: the way out if Noctalia's gets stuck (.config/noctalia/config.toml)
     hyprpolkitagent # password prompts for apps that need root
     wl-clipboard # wl-copy/wl-paste; nvim's clipboard uses them
     grim # screenshots...

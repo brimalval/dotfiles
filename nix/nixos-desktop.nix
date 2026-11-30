@@ -94,7 +94,7 @@ in
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true; # stores secrets for browsers, VS Code, gh
   security.pam.services.sddm.enableGnomeKeyring = true;
-  security.pam.services.hyprlock = { }; # lets hyprlock check your password
+  security.pam.services.hyprlock = { }; # lets hyprlock (the spare lock screen) check your password
 
   # --- Audio, Bluetooth, printing ---
   security.rtkit.enable = true;
