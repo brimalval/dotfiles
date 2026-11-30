@@ -66,14 +66,15 @@ hl.config({
 			active_border = "rgba(c4a7e7ff)",
 			inactive_border = "rgba(393552ff)",
 		},
-		layout = "dwindle",
+		-- layout = "dwindle",
+		layout = "scrolling",
 	},
 	decoration = {
 		rounding = 0,
 		blur = { enabled = true, size = 6, passes = 2 },
 	},
 	animations = { enabled = true },
-	dwindle = { preserve_split = true },
+	-- dwindle = { preserve_split = true },
 	misc = {
 		vrr = 2, -- variable refresh rate (G-Sync/FreeSync) in fullscreen apps, i.e. games
 		disable_hyprland_logo = true,
@@ -96,7 +97,9 @@ bind("SUPER + CTRL + V", exec("vicinae deeplink vicinae://launch/clipboard/histo
 bind("SUPER + Escape", exec("hyprlock"))
 bind("CTRL + SHIFT + Escape", exec("uwsm app -- " .. terminal .. " -e btop")) -- task manager
 bind("Print", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboard
+bind("SUPER + S", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboard
 bind("SHIFT + Print", exec('grim -g "$(slurp)" - | satty --filename -')) -- region → annotate
+bind("SUPER + SHIFT + S", exec('grim -g "$(slurp)" - | satty --filename -')) -- region → annotate
 bind("SUPER + SHIFT + E", exec("uwsm stop")) -- log out
 bind("SUPER + BackSpace", exec("makoctl dismiss")) -- dismiss the newest notification
 bind("SUPER + SHIFT + BackSpace", exec("makoctl dismiss --all"))
@@ -131,7 +134,7 @@ end
 -- workspaces (`name:A`) have no id in Hyprland 0.57's workspace list, and Waybar leaves them off the bar.
 -- E is left out of SUPER+SHIFT (log out); SUPER+E still goes to workspace E.
 local id = 10
-for letter in ("ABCDEGIMNOPRSTUVWXYZ"):gmatch(".") do
+for letter in ("ABCDEGIMNOPRTUVWXYZ"):gmatch(".") do
 	id = id + 1
 	hl.workspace_rule({ workspace = tostring(id), default_name = letter })
 	bind("SUPER + " .. letter, hl.dsp.focus({ workspace = id }))
