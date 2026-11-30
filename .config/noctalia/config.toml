@@ -57,6 +57,10 @@ hidden = ["nm-applet"]
 # One-color tray icons in the theme's colors (also gives blueman a real icon).
 icon_type = "symbolic"
 
+# An image picked in Noctalia stops the Wallpaper Engine video (.local/bin/wallpaper-mode).
+[hooks]
+wallpaper_changed = ["wallpaper-mode hook"]
+
 # Lock screen: SUPER+Escape, on idle (below) and before suspend. Its password check uses PAM's `login`
 # service. If it ever gets stuck, hyprlock is the way out: Ctrl+Alt+F3, log in, run
 #   hyprctl -i 0 eval 'hl.config({ misc = { allow_session_lock_restore = true } })'

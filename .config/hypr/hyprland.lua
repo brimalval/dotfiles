@@ -44,14 +44,11 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("uwsm app -- nm-applet --indicator")
 	hl.exec_cmd("uwsm app -- fcitx5 -d") -- input methods (Japanese); exits if XDG autostart already started it
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
-	-- Wallpaper Engine video "The Laughter - Aeon ★ Aha" (Steam Workshop 3847195325), with the Eidolon numbers and
-	-- game buttons painted out. The cleaned copy lives outside the repo (140 MB); its folder holds clean2.py to rebuild it
-	-- from the Workshop original. Pauses itself while a window is fullscreen (games).
-	hl.exec_cmd(
-		"uwsm app -- linux-wallpaperengine --screen-root DP-1 --bg "
-			.. os.getenv("HOME")
-			.. "/.local/share/wallpapers/the-laughter-clean --silent --fps 30"
-	)
+	-- Resume the Wallpaper Engine background that was playing at logout, if any (.local/bin/wallpaper-mode;
+	-- pick one with SUPER+CTRL+W). Own or edited items live outside the repo in ~/.local/share/wallpapers:
+	-- the-laughter-clean is the "The Laughter - Aeon ★ Aha" video (Workshop 3847195325) with the Eidolon
+	-- numbers and game buttons painted out (140 MB); its folder holds clean2.py to rebuild it from the original.
+	hl.exec_cmd("wallpaper-mode restore")
 end)
 
 -- --- Look (AeroSpace had no gaps; same here) ---
@@ -94,6 +91,7 @@ bind("SUPER + Return", exec("uwsm app -- " .. terminal))
 -- Vicinae stays installed as a fallback with no key: run `vicinae toggle`.
 bind("SUPER + Space", exec(noctalia .. "panel-toggle launcher"))
 bind("SUPER + CTRL + V", exec(noctalia .. "panel-toggle clipboard")) -- clipboard history, images too
+bind("SUPER + CTRL + W", exec("wallpaper-mode pick")) -- Wallpaper Engine backgrounds, or Noctalia's image picker
 bind("SUPER + Escape", exec(noctalia .. "session lock")) -- Noctalia's lock screen; it also locks on idle
 bind("CTRL + SHIFT + Escape", exec("uwsm app -- " .. terminal .. " -e btop")) -- task manager
 bind("Print", exec('grim -g "$(slurp)" - | wl-copy')) -- region → clipboard

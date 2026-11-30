@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Wallpaper Engine backgrounds alongside Noctalia's own wallpapers (Hyprland desktop).
+
+Two modes, one at a time:
+  video   linux-wallpaperengine plays a Workshop item on Hyprland's bottom layer. Noctalia's wallpaper,
+          one layer below, is set to a still of it, so Noctalia's colors match what's playing.
+  image   Noctalia's own wallpaper shows; the engine is stopped.
+
+  wallpaper-mode pick          pick a Workshop item (or open Noctalia's image picker) in Noctalia's launcher
+  wallpaper-mode video <dir>   play an item: its folder, a Workshop id, or a folder name under ~/.local/share/wallpapers
+  wallpaper-mode stop          stop the video; Noctalia's wallpaper shows
+  wallpaper-mode restore       at login: resume the last video, if one was playing
+  wallpaper-mode hook          Noctalia's wallpaper_changed hook: an image picked in Noctalia stops the video
+
+Items come from Steam's Workshop folder for Wallpaper Engine and from ~/.local/share/wallpapers (own or
+edited copies, e.g. the-laughter-clean). Each is a folder with a project.json.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+SOURCES = [
+    HOME / ".local/share/wallpapers",  # own or edited copies, listed first
+    HOME / ".local/share/Steam/steamapps/workshop/content/431960",  # Wallpaper Engine's Workshop items
+]
+STATE = HOME / ".local/state/wallpaper-mode/current"  # the playing item's folder; absent in image mode
+STILLS = HOME / ".cache/wallpaper-mode"  # stills handed to Noctalia; the hook ignores paths in here
+UNIT = "wallpaper-engine.scope"
+PLAYABLE = {"video", "scene"}  # linux-wallpaperengine's web support is partial
+
+
+def items():
+    """Playable items as (folder, title, type), own copies first, then by title."""
+    found = []
+    for rank, source in enumerate(SOURCES):
+        if not source.is_dir():
+            continue
+        for folder in source.iterdir():
+            try:
+                project = json.loads((folder / "project.json").read_text())
+            except (OSError, ValueError):
+                continue
+            kind = str(project.get("type") or "").lower()
+            if kind in PLAYABLE:
+                found.append((rank, str(project.get("title") or folder.name), kind, folder))
+    found.sort(key=lambda f: (f[0], f[1].lower()))
+    return [(folder, title, kind) for _, title, kind, folder in found]
+
+
+def resolve(arg):
+    path = Path(arg).expanduser()
+    if path.is_dir():
+        return path.resolve()
+    for source in SOURCES:
+        if (source / arg).is_dir():
+            return (source / arg).resolve()
+    sys.exit(f"wallpaper-mode: no Wallpaper Engine item at {arg}")
+
+
+def still(folder):
+    """A still of the item for Noctalia: a frame of the video, else the item's preview image."""
+    project = json.loads((folder / "project.json").read_text())
+    STILLS.mkdir(parents=True, exist_ok=True)
+    name = folder.name
+    video = folder / str(project.get("file") or "")
+    if str(project.get("type")).lower() == "video" and video.is_file() and shutil.which("ffmpeg"):
+        out = STILLS / f"{name}.png"
+        if not out.exists():
+            subprocess.run(
+                ["ffmpeg", "-loglevel", "error", "-y", "-ss", "2", "-i", str(video), "-frames:v", "1", str(out)],
+                check=False,
+            )
+        if out.exists():
+            return out
+    preview = folder / str(project.get("preview") or "preview.jpg")
+    if preview.is_file():
+        out = STILLS / f"{name}{preview.suffix.lower()}"
+        shutil.copyfile(preview, out)
+        return out
+    return None
+
+
+def monitors():
+    try:
+        return [m["name"] for m in json.loads(subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True).stdout)]
+    except (ValueError, KeyError, OSError):
+        return ["DP-1"]
+
+
+def stop_engine():
+    subprocess.run(["systemctl", "--user", "stop", UNIT], capture_output=True)
+
+
+def start_engine(folder):
+    stop_engine()
+    cmd = ["uwsm", "app", "-u", UNIT, "--", "linux-wallpaperengine"]
+    for monitor in monitors():
+        cmd += ["--screen-root", monitor, "--bg", str(folder)]
+    cmd += ["--silent", "--fps", "30"]  # pauses itself while a window is fullscreen (games)
+    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def noctalia(*args):
+    subprocess.run(["noctalia", "msg", *args], capture_output=True)
+
+
+def playing():
+    try:
+        folder = Path(STATE.read_text().strip())
+        return folder if folder.is_dir() else None
+    except OSError:
+        return None
+
+
+def video(arg):
+    folder = resolve(arg)
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(f"{folder}\n")
+    start_engine(folder)
+    frame = still(folder)
+    if frame:
+        noctalia("wallpaper-set", str(frame))  # the palette follows (theme.source = "wallpaper")
+
+
+def stop():
+    stop_engine()
+    STATE.unlink(missing_ok=True)
+
+
+def restore():
+    folder = playing()
+    if folder:
+        start_engine(folder)
+
+
+def hook():
+    path = os.environ.get("NOCTALIA_WALLPAPER_PATH", "")
+    if path and not Path(path).expanduser().resolve().is_relative_to(STILLS.resolve()):
+        stop()  # an image picked in Noctalia replaces the video
+
+
+def pick():
+    current = playing()
+    choices = {"🖼  Images…  (Noctalia's wallpaper picker)": "images"}
+    if current:
+        choices["■  Stop the video"] = "stop"
+    for folder, title, kind in items():
+        mark = "▶ " if current and folder.resolve() == current.resolve() else ""
+        label = f"{mark}{title}  ·  {kind}"
+        while label in choices:  # identical titles stay distinct
+            label += " "
+        choices[label] = folder
+    result = subprocess.run(
+        ["noctalia", "dmenu", "-p", "Wallpaper Engine"], input="\n".join(choices), capture_output=True, text=True
+    )
+    choice = choices.get(result.stdout.rstrip("\n"))
+    if result.returncode != 0 or choice is None:
+        return  # cancelled
+    if choice == "images":
+        noctalia("panel-toggle", "wallpaper")
+    elif choice == "stop":
+        stop()
+    else:
+        video(str(choice))
+
+
+def main():
+    args = sys.argv[1:]
+    commands = {"pick": pick, "stop": stop, "restore": restore, "hook": hook}
+    if args[:1] == ["video"] and len(args) == 2:
+        video(args[1])
+    elif len(args) == 1 and args[0] in commands:
+        commands[args[0]]()
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

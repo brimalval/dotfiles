@@ -41,6 +41,7 @@
 
     # Wallpaper Engine
     linux-wallpaperengine
+    ffmpeg-headless # wallpaper-mode grabs a still of each video for Noctalia's colors
 
     # AppImages (apps not in nixpkgs): Gear Lever keeps them in ~/AppImages and writes their launcher
     # entries to ~/.local/share/applications (untracked). They run via programs.appimage in nixos-desktop.nix.
